@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Diário de treino</title>
+<meta name="claude:search" content="Aplicativo para registrar treinos de academia: carga, repetições e tempo de descanso por série, divididos em treinos A, B, C e D, com histórico por data e cronômetro de descanso. Parecido com um caderno de treino digital ou app de musculação.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#e8ebee;--card:#fff;--ink:#14181c;--mut:#5c6670;--line:#d3d8dd;--acc:#2447e6;--accink:#fff;--ok:#127a4a;--bad:#b3261e;
+--f:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;--h:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1215;--card:#181c20;--ink:#eef1f4;--mut:#98a3ae;--line:#2b3238;--acc:#86a5ff;--accink:#0f1215;--ok:#5fd39b;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1215;--card:#181c20;--ink:#eef1f4;--mut:#98a3ae;--line:#2b3238;--acc:#86a5ff;--accink:#0f1215;--ok:#5fd39b;--bad:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--f);-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:16px 14px 110px}
+h1{font:700 30px/1 var(--h);margin:0 0 12px;letter-spacing:.2px}
+.top{display:flex;gap:10px;align-items:end;justify-content:space-between;margin-bottom:12px}
+label.f{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+input{font:600 17px var(--f);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 8px;width:100%;min-width:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}
+.tabs button{font:700 22px var(--h);padding:8px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h2{font:700 22px/1.1 var(--h);margin:0}
+.hd{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.last{font-size:13px;color:var(--mut);margin:4px 0 8px}
+.set{display:grid;grid-template-columns:26px 1fr 1fr 1fr 34px;gap:6px;align-items:center;margin-bottom:6px}
+.set.h{font-size:12px;color:var(--mut);margin-bottom:2px}
+.set .n{font:700 18px var(--h);color:var(--mut)}
+.set .v{font-weight:600;font-variant-numeric:tabular-nums}
+.add{display:grid;grid-template-columns:26px 1fr 1fr 1fr 34px;gap:6px;margin-top:8px;align-items:center}
+.btn{font:600 15px var(--f);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
+.btn.p{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.x{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:4px;line-height:1}
+.x:hover{color:var(--bad)}
+.plus{height:40px;width:34px;border-radius:8px;border:0;background:var(--acc);color:var(--accink);font-size:22px;cursor:pointer;line-height:1}
+.row{display:flex;gap:8px;margin-top:6px}
+.empty{color:var(--mut);padding:20px 4px;text-align:center}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:5}
+#bar b{font:700 30px var(--h);font-variant-numeric:tabular-nums}
+#bar .btn{background:transparent;color:var(--bg);border-color:var(--mut)}
+.hs{padding:0}
+.hs summary{padding:12px;cursor:pointer;display:flex;justify-content:space-between;font-weight:600}
+.hs .in{padding:0 12px 12px;font-size:14px}
+.hs .ex{margin-top:8px}.hs .ex b{display:block}
+.ok{color:var(--ok)}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main>
+<h1>Diário de treino</h1>
+<div class="top">
+  <label class="f" style="flex:1">Data<input type="date" id="date"></label>
+  <label class="f" style="width:110px">Peso corporal (kg)<input type="number" id="bw" inputmode="decimal" step="0.1" placeholder="74,5"></label>
+</div>
+<div class="tabs" id="tabs" role="group" aria-label="Escolher treino"></div>
+<p class="sub" id="sub"></p>
+<div id="view"></div>
+</main>
+<div id="bar" hidden>
+  <div><div style="font-size:12px;opacity:.7">Descanso</div><b id="tm">0:00</b></div>
+  <div style="display:flex;gap:8px"><button class="btn" id="rst">Zerar</button><button class="btn" id="stp">Parar</button></div>
+</div>
+<script>
+var KEY='diario-treino-v1';
+var DEF={
+ A:{n:'Ombro + Trapézio + Abdômen',e:['Desenvolvimento com halteres','Elevação lateral na polia','Elevação lateral com halteres','Encolhimento','Remada alta','Kelso shrug','Abdominal']},
+ B:{n:'Posterior de coxa + Perna',e:['Cadeira flexora','Cadeira extensora','Mesa flexora','Hack squat','Stiff']},
+ C:{n:'Costas + Bíceps',e:['Puxada alta','Remada curvada','Remada baixa','Rosca direta','Rosca martelo']},
+ D:{n:'Quadríceps + Ombro',e:['Leg press 45°','Cadeira extensora','Afundo','Desenvolvimento com halteres','Elevação lateral com halteres']}
+};
+var S={ex:{A:DEF.A.e.slice(),B:DEF.B.e.slice(),C:DEF.C.e.slice(),D:DEF.D.e.slice()},ses:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.ex&&p.ses)S=p}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var tab='A',draft={},t0=null,tick=null;
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+$('date').value=today();
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function key(t){return $('date').value+'|'+t}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function fd(d){var a=d.split('-');return a[2]+'/'+a[1]+'/'+a[0]}
+function lastOf(ex,t){
+  var ks=Object.keys(S.ses).filter(function(k){var s=S.ses[k];return s.t===t&&s.date<$('date').value&&s.log[ex]&&s.log[ex].length}).sort();
+  if(!ks.length)return null;var s=S.ses[ks[ks.length-1]];return {date:s.date,sets:s.log[ex]};
+}
+function ses(t,create){var k=key(t);if(!S.ses[k]&&create)S.ses[k]={date:$('date').value,t:t,bw:'',log:{}};return S.ses[k]}
+function startTimer(){t0=Date.now();$('bar').hidden=false;clearInterval(tick);tick=setInterval(upd,500);upd()}
+function upd(){if(t0)$('tm').textContent=fmt(Math.floor((Date.now()-t0)/1000))}
+$('rst').onclick=function(){startTimer()};
+$('stp').onclick=function(){t0=null;clearInterval(tick);$('bar').hidden=true};
+
+function renderTabs(){
+  var h='';['A','B','C','D'].forEach(function(t){h+='<button data-t="'+t+'" aria-pressed="'+(tab===t)+'">'+t+'</button>'});
+  h+='<button data-t="H" aria-pressed="'+(tab==='H')+'" style="font-size:16px">Histórico</button>';
+  $('tabs').innerHTML=h;
+  Array.prototype.forEach.call($('tabs').children,function(b){b.onclick=function(){tab=b.dataset.t;draft={};render()}});
+}
+function render(){
+  renderTabs();
+  if(tab==='H'){$('sub').textContent='Todos os treinos registrados';return renderHist()}
+  $('sub').textContent='Treino '+tab+' · '+DEF[tab].n;
+  var s=ses(tab,false);$('bw').value=s?s.bw:'';
+  var h='';
+  S.ex[tab].forEach(function(name,i){
+    var sets=(s&&s.log[name])||[],lt=lastOf(name,tab);
+    h+='<section class="card"><div class="hd"><h2>'+esc(name)+'</h2><button class="x" data-rm="'+i+'" aria-label="Remover exercício '+esc(name)+'">×</button></div>';
+    h+='<p class="last">'+(lt?'Última vez ('+fd(lt.date)+'): '+lt.sets.map(function(x){return x.w+' kg × '+x.r}).join(', '):'Sem registro anterior')+'</p>';
+    if(sets.length){
+      h+='<div class="set h"><span></span><span>Carga (kg)</span><span>Reps</span><span>Descanso</span><span></span></div>';
+      sets.forEach(function(x,j){
+        h+='<div class="set"><span class="n">'+(j+1)+'</span><span class="v">'+esc(x.w)+'</span><span class="v">'+esc(x.r)+'</span><span class="v">'+(x.d===''||x.d==null?'—':fmt(+x.d))+'</span><button class="x" data-ds="'+i+'-'+j+'" aria-label="Apagar série '+(j+1)+'">×</button></div>';
+      });
+    }
+    var dr=draft[i]||{},base=sets.length?sets[sets.length-1]:(lt?lt.sets[0]:null);
+    var w=dr.w!=null?dr.w:'',r=dr.r!=null?dr.r:'';
+    h+='<div class="add"><span class="n" style="font:700 18px var(--h);color:var(--mut)">'+(sets.length+1)+'</span>'
+     +'<input inputmode="decimal" data-i="'+i+'" data-f="w" placeholder="'+(base?esc(base.w):'kg')+'" value="'+esc(w)+'" aria-label="Carga em kg">'
+     +'<input inputmode="numeric" data-i="'+i+'" data-f="r" placeholder="'+(base?esc(base.r):'reps')+'" value="'+esc(r)+'" aria-label="Repetições">'
+     +'<input inputmode="numeric" data-i="'+i+'" data-f="d" placeholder="auto (s)" value="'+esc(dr.d!=null?dr.d:'')+'" aria-label="Descanso em segundos">'
+     +'<button class="plus" data-add="'+i+'" aria-label="Adicionar série">+</button></div></section>';
+  });
+  h+='<div class="row"><input id="newex" placeholder="Novo exercício" aria-label="Nome do novo exercício"><button class="btn p" id="addex" style="white-space:nowrap">Adicionar</button></div>';
+  $('view').innerHTML=h;
+  var v=$('view');
+  Array.prototype.forEach.call(v.querySelectorAll('input[data-i]'),function(el){el.oninput=function(){var i=el.dataset.i;draft[i]=draft[i]||{};draft[i][el.dataset.f]=el.value}});
+  Array.prototype.forEach.call(v.querySelectorAll('[data-add]'),function(b){b.onclick=function(){addSet(+b.dataset.add)}});
+  Array.prototype.forEach.call(v.querySelectorAll('[data-ds]'),function(b){b.onclick=function(){var a=b.dataset.ds.split('-'),n=S.ex[tab][+a[0]],s=ses(tab,false);s.log[n].splice(+a[1],1);if(!s.log[n].length)delete s.log[n];save();render()}});
+  Array.prototype.forEach.call(v.querySelectorAll('[data-rm]'),function(b){b.onclick=function(){var n=S.ex[tab][+b.dataset.rm];if(confirmRm===n){S.ex[tab].splice(+b.dataset.rm,1);confirmRm=null;save();render()}else{confirmRm=n;b.textContent='Remover?';b.style.fontSize='13px';b.style.color='var(--bad)'}}});
+  $('addex').onclick=function(){var n=$('newex').value.trim();if(n&&S.ex[tab].indexOf(n)<0){S.ex[tab].push(n);save();render()}};
+}
+var confirmRm=null;
+function addSet(i){
+  var name=S.ex[tab][i],dr=draft[i]||{},s=ses(tab,true),sets=s.log[name]||[],lt=lastOf(name,tab);
+  var base=sets.length?sets[sets.length-1]:(lt?lt.sets[0]:null);
+  var w=(dr.w!=null&&dr.w!=='')?dr.w:(base?base.w:''),r=(dr.r!=null&&dr.r!=='')?dr.r:(base?base.r:'');
+  if(w===''||r==='')return;
+  var d=(dr.d!=null&&dr.d!=='')?+dr.d:(t0?Math.floor((Date.now()-t0)/1000):'');
+  w=String(w).replace(',','.');
+  sets.push({w:w,r:r,d:d});s.log[name]=sets;
+  delete draft[i];save();startTimer();render();
+}
+$('bw').onchange=function(){if(tab==='H')return;var s=ses(tab,true);s.bw=$('bw').value;save()};
+$('date').onchange=function(){draft={};render()};
+function bk(){
+  var ta=$('bk'),m=$('bkm'),arm=false;
+  $('bkg').onclick=function(){
+    ta.value=JSON.stringify(S);ta.select();
+    var ok=false;
+    try{navigator.clipboard.writeText(ta.value).then(function(){m.textContent='Backup copiado. Cole numa nota.'},function(){m.textContent='Não consegui copiar sozinho: o texto está selecionado, é só copiar.'});ok=true}catch(e){}
+    if(!ok)m.textContent='O texto está selecionado, é só copiar.';
+  };
+  $('bkr').onclick=function(){
+    var p;try{p=JSON.parse(ta.value)}catch(e){m.textContent='Texto inválido. Cole o backup completo.';return}
+    if(!p||!p.ex||!p.ses){m.textContent='Esse texto não parece um backup do diário.';return}
+    if(!arm){arm=true;m.textContent='Isso substitui tudo o que está salvo aqui. Toque em Restaurar de novo para confirmar.';return}
+    S=p;save();m.textContent='Backup restaurado.';setTimeout(renderHist,600);
+  };
+}
+function renderHist(){
+  var ks=Object.keys(S.ses).sort().reverse(),h='';
+  if(!ks.length)h='<p class="empty">Nenhum treino salvo ainda. Escolha A, B, C ou D e registre a primeira série.</p>';
+  ks.forEach(function(k){
+    var s=S.ses[k],names=Object.keys(s.log);if(!names.length&&!s.bw)return;
+    h+='<details class="card hs"><summary><span>'+fd(s.date)+' · Treino '+s.t+'</span><span class="ok">'+names.length+' exerc.'+(s.bw?' · '+esc(s.bw)+' kg':'')+'</span></summary><div class="in">';
+    names.forEach(function(n){h+='<div class="ex"><b>'+esc(n)+'</b>'+s.log[n].map(function(x,j){return (j+1)+') '+x.w+' kg × '+x.r+(x.d!==''&&x.d!=null?' · desc. '+fmt(+x.d):'')}).join('<br>')+'</div>'});
+    h+='<div class="row"><button class="btn" data-del="'+esc(k)+'">Excluir este treino</button></div></div></details>';
+  });
+  h+='<div class="card"><h2>Backup</h2><p class="last">Gere o texto, copie e guarde numa nota. Para restaurar, cole aqui e toque em Restaurar.</p><textarea id="bk" rows="4" style="width:100%;font:13px var(--f);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px" aria-label="Texto do backup"></textarea><div class="row"><button class="btn p" id="bkg">Gerar e copiar</button><button class="btn" id="bkr">Restaurar</button></div><p class="last" id="bkm"></p></div>';
+  $('view').innerHTML=h;
+  bk();
+  Array.prototype.forEach.call($('view').querySelectorAll('[data-del]'),function(b){b.onclick=function(){if(b.dataset.arm){delete S.ses[b.dataset.del];save();renderHist()}else{b.dataset.arm=1;b.textContent='Confirmar exclusão';b.style.color='var(--bad)'}}});
+}
+render();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
+
+{
+  "name": "Diário de treino",
+  "short_name": "Treino",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14181c",
+  "theme_color": "#14181c",
+  "lang": "pt-BR",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
+
+const CACHE='diario-treino-v1';
+const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  e.respondWith(caches.match(e.request).then(hit=>{
+    const net=fetch(e.request).then(r=>{if(r&&(r.ok||r.type==='opaque')){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}return r}).catch(()=>hit||caches.match('index.html'));
+    return hit||net;
+  }));
+});
